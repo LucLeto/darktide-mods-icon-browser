@@ -131,6 +131,8 @@ luajit tools/generate_icon_data.lua --source <Darktide-Source-Code> [--master-it
 
 The index only grows: paths of the previous index stay, so icons the game builds at runtime are never dropped. The master items export is read line by line and never executed. `IconSources.lua` also lists the packages to load: the packages of the views and HUD elements whose scripts name an indexed icon, and the game's UI asset packages.
 
+Some icons ship in the game's UI packages although no script or item names them, so the script scan cannot find them. `tools/bundle_icon_paths.txt` lists those, one `<material path><TAB><package>` line each. The generator reads it by default (`--bundle-paths <file>` reads another list), adds every path to the index and the package to the package list. The list was made once with [limn](https://github.com/manshanko/limn) from the game's bundles; limn is not needed to regenerate.
+
 ## Credits
 
 Icon Browser was built with the help of these mods:

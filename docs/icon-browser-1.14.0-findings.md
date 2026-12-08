@@ -11,6 +11,7 @@
 |---|---|
 | **[SRC]** | Read in decompiled game Lua or in mod source, at the revision stated |
 | **[RT]** | Observed in the running game through LuaExec/dt-cli or the game's console log |
+| **[BND]** | Read from the installed 1.14.0 bundles with limn 0.7.2 (added after the 2.1.1 release; IB114-18, IB114-19) |
 | **[USR]** | Performed in game by the owner and reported back; log evidence is quoted where it exists |
 | **[PN]** | Official patch-note statement; not source evidence |
 | **[HYP]** | Hypothesis, not verified |
@@ -48,7 +49,7 @@ Game paths are relative to the decompiled source root (`scripts/...`). Mod paths
 | Master items export | `master_items_export_v143251_1796684949.lua` (`cached_version` 143251, 14,328 items). It matches the running content revision. The previous v139617 export is no longer on disk. |
 | Patch notes | Forum post "Free Update! Patch 1.14.0 out now! Sisters Novitiate later today": read in full via `https://forums.fatsharkgames.com/raw/128400` (HTTP 200). Topic created 2026-12-07T08:37Z; post #1 edited (version 8, 11:25Z), so later edits may differ. |
 | Nexus page | Plain fetch blocked (HTTP 403). Read with a browser user agent (HTTP 200). |
-| Tools | LuaJIT 2.1 (`-bl` syntax checks, `-joff` timing); LuaExec dt-cli 2.1.0 against the running game (PID 44308, 2026-12-08 00:58–01:12). No bundle tools (limn, dtmt). |
+| Tools | LuaJIT 2.1 (`-bl` syntax checks, `-joff` timing); LuaExec dt-cli 2.1.0 against the running game (PID 44308, 2026-12-08 00:58–01:12). Follow-up the same day: limn 0.7.2 (`tools/limn/0.7.2/`, git-excluded; release zip SHA-256 `df89b4ff…1c997`) over the installed `bundle` folder; no dtmt. |
 | Related mods inspected (installed copies) | Radar 4.0.0, Healthbars 26.10.24, Perfect Keystones 1.0.3, NumericUI 26.12.08 (it updated to this during the investigation), Killfeed Improvements 26.11.22, Perfect Thrust 1.5.0 |
 
 **Files inspected**
@@ -57,7 +58,7 @@ Game paths are relative to the decompiled source root (`scripts/...`). Mod paths
 - **DMF:** the installed DMF sources (package manager, io, settings, localization, loader).
 
 **Missing sources**
-- No bundle-level inspection.
+- Bundle-level inspection only by resource hash and package lists (IB114-18, IB114-19); material contents were not decoded.
 - No DLC-owning account. The probe did not report the `dauntless` DLC as unlocked on this account; see §7.
 
 ---
@@ -319,6 +320,54 @@ Icon Browser installs **no** `mod:hook`, `hook_safe`, `hook_origin` or `hook_req
   - [RT] In-game frame time was not measured.
 - **Next step:** none required. The pending-open polling could be throttled (optional, F3 scope).
 
+### IB114-18: The 35 unloaded paths are not in the game files
+- **Type:** information. Confirms IB114-05 and the 26 paths 1.13.4 never shipped.
+- **Severity:** Info.
+- **Evidence [BND]:**
+  - `limn --dump-hashes` over all 16,372 bundles gives 316,197 (type, name) pairs. The 2 patch bundles hold 1 resource each. None of the 35 names exists as any resource type. Control: the other 732 indexed paths are all present as materials.
+  - limn's own dictionary extraction (`--dict`, filter `material`) extracted 0 of the 35 and 4 of 4 control materials.
+  - None of the 8,587 package resources with known names lists any of the 35. About 26,000 variant names (suffixes, swapped folders, placeholder words) matched only siblings that already exist.
+  - Same-named textures ship only for the 7 class badges (`content/ui/textures/icons/class_badges/*_01`) and for `content/ui/textures/icons/items/default`, a "Missing Icon" texture that no material uses.
+- **Why the game still names them [SRC]:** both 1.13.4 and 1.14.0 unless stated. One agent traced each group and a second agent re-checked every citation; the table includes the verifiers' corrections. Paths are relative to `content/ui/materials/icons/`.
+
+  | Paths | Status | What the game draws instead |
+  |---|---|---|
+  | `abilities/frames/{background, background_progress, inner_line_thick_progress, inner_line_thin, outer_line_progress}`, `buffs/frames/direction_arrows` | Dead. Only `hud_element_player_ability_horizontal_definitions.lua` names them, and nothing loads it: every `definition_path` names the vertical file (`hud_element_player_ability_handler_settings.lua:14,28`). | `talents/hud/combat_container`, `talents/hud/combat_frame_inner`, `effects/hud/combat_talent_glow` |
+  | `abilities/combat/default` | Dead. An `icon =` key that no code reads. 1.14.0 keeps it only at `dauntless_abilities.lua:12`; 1.13.4 had 38. | The ability's `hud_icon` texture inside `talents/hud/combat_container` |
+  | `abilities/ultimate/default`, `abilities/throwables/default` | Unreferenced in 1.14.0. In 1.13.4 they were the same unread key. `throwables/default` was also a tactical-overlay fallback that legal builds probably never reached [HYP]. | The grenade items' `hud_icon`s (`throwables/hud/*`); `weapons/hud/debug_secondary` when an item has none (`hud_element_player_weapon.lua:79`) |
+  | `class_badges/{adamant,broker,cryptic,ogryn,psyker,veteran,zealot}_01` | Unreferenced in 1.14.0 | `class_badges/container` with `material_values.badge` set to the texture (`main_menu_view.lua:1094`) |
+  | `items/attachments/{defensive,tactical,utility}/empty`, `items/gears/{arms,head,legs}/empty`, `items/weapons/melee/empty` | Dead. `default_icon` fields in the `inventory_background_view.lua` layouts that no code reads. | `generic/aquila` in the empty slot (`item_pass_templates.lua:904, 2027, 5004`). The melee slot draws no placeholder. |
+  | `items/default` | Dead. An unused local (`inventory_view_content_blueprints.lua:310`). | None. The shipped material `items/empty` is the closest match (IB114-19). |
+  | `item_types/{boons,emotes}` | Dead. `UiSettings.texture_by_store_category` is read only by `VendorViewBase._generate_menu_tabs` (`vendor_view_base.lua:406`), and both category vendors override that method (`credits_vendor_view.lua:298-302`, `credits_goods_vendor_view.lua:45-49`). | `categories/{melee,ranged,devices}` |
+  | `weapons/flat/{grenade,knife,rifle}` | Dead. `default_icon` in `hud_element_player_weapon_handler_settings.lua:68-90` (1.14.0), never read. | The item's `hud_icon`, else `weapons/hud/debug_primary` / `debug_secondary` |
+  | `weapons/hud/autogun_01` | Unreferenced since 1.13.0 | `weapons/hud/debug_secondary` |
+  | `weapons/hud/combat_blade_01` | **Live fallback.** `mastery_service.lua:83,161,172` and `mastery.lua:485`, unchanged since 1.13.0. Used when a mark item has no `hud_icon` or is missing from the cached master items. | The mark item's `hud_icon`. In 1.13.0 Fatshark moved every other site to `weapons/hud/debug_primary` but kept this one when the code moved to `mastery_service.lua`. |
+  | `currencies/stolen_rations/rations_live_event_{small,medium}` | Dead. `LiveEventManager.get_event_wallet_settings` (`live_event_manager.lua:829-832`) has no callers. | `hud/interactions/icons/default` on the pickup prompt |
+  | `mission_type/default` | Dead. The prologue step tracker never draws its icon, and the prologue level resources raise no step-tracker event [BND]. | `objectives/main` in the objective feed |
+  | `appearances/roman_numerals/roman_one` | Dead. No layout uses the `trait_background` crafting blueprint. | None. The textures `appearances/roman_numerals/1`…`50` exist. |
+
+  Totals: 24 dead, 10 unreferenced, 1 live fallback.
+- **Reasoning:**
+  - No package load can make these paths render, so NOT AVAILABLE stays the correct state.
+  - `combat_blade_01` is a stale fallback in the game's own code. A mastery mark without an icon would draw nothing [HYP: not observed].
+  - Minor: the `IconSources` entry for `mission_type/default` gives a 400×50 size, which is the description text. The icon draws at 50×50.
+- **Next step:** none for Icon Browser. Radar can replace `abilities/throwables/default` with the item icons above (§6).
+
+### IB114-19: 75 shipped icon materials are missing from the index
+- **Type:** coverage gap, pre-existing; not caused by 1.14.0.
+- **Severity:** Low.
+- **Evidence [BND]:**
+  - The generator indexes only paths written as string literals in scripts or in the items export. The UI packages list 750 materials whose names appear in neither.
+  - Combining known `content/ui` folders with known file names and talent and Havoc name patterns named 89 of them. limn extracted all 89 by name. A verifier added a 90th, `buffs/frames/outer_line`.
+  - 75 of them fall under the indexed prefixes, all in `content/ui/materials/icons/`:
+    - `circumstances/havoc_pj/havoc_mutator_{ember, encroaching_garden, fading_light_1, fading_light_2, final_toll, heinous_rituals, moebian21st, nurgle, parasite, rampaging_enemies, skin, stimmed_minions}` (12)
+    - Old per-class talent icons `talents/<class>_<n>/<class>_<n>_{base_1, base_2, base_3, base_4, combat}` for `ogryn_1`, `ogryn_2`, `psyker_1`–`3`, `veteran_2`, `veteran_3` and `zealot_1`–`3` (50)
+    - `items/empty`, `portraits/default`, `traits/default`, `traits/frames/{locked,unlocked}`, `talents/menu/frame_active`, `item_types/{insignia,title}`, `generic/credits`, `player_states/ammo`, `appearances/{container,background_selected}`, `buffs/frames/outer_line` (13)
+  - Each ships in a package Icon Browser already loads, so all 75 should render once indexed [HYP: not checked in game].
+  - 15 more found names lie outside the indexed prefixes (e.g. `frames/talents/nodes/*`, `nameplates/portrait_frames/*`).
+  - 660 of the 750 still have no name. The pattern search missed `veteran_1`, so more talent folders likely exist.
+- **Next step:** F7. The 75 are now indexed in the working tree (842 paths). In game, all 75 load with the existing package set and draw [RT][USR].
+
 ---
 
 ## 5. Regression test matrix
@@ -437,6 +486,30 @@ No issues were opened. These are proposals.
 - Scope: README "Regenerating the icon data". Optionally, make the generator warn or refuse when `--master-items` is missing and the previous `IconSources` has items.
 - Acceptance criteria: regenerating without an export cannot silently drop item entries.
 
+**F7: Index shipped icon materials that no script names (IB114-19)**
+- Authoritative data: the material dependencies of the UI packages in the installed bundles, read with limn's `package` output, not script literals. Names come from a dictionary: the script and items literals, plus pattern candidates or qasikfwn's Darktide dictionary from Bitsquid Blender Tools (not downloaded yet).
+- **Done in the working tree (not committed):**
+  - `tools/bundle_icon_paths.txt` lists the 75 paths, each with one package that ships it, preferring one Icon Browser already loads.
+  - The generator reads the list by default (`--bundle-paths` reads another). It adds the paths to the index and their packages to the top-level package list only; the per-material `packages` stay script-derived.
+  - It fails on any line that isn't `<path><TAB><package>` (no spaces, extensions or inline comments) or that falls outside the indexed families.
+  - It notes a listed path that the scripts now name, and warns when the default list is missing.
+  - An independent review covered the generator and the list. On the 75 entries: every path is a material, each listed package ships its path (checked on the updated `1.14.0-b839638` bundles too), no script names any of them, and 72 are standard icon materials. `appearances/{container,background_selected}` are selection and container chrome; they were kept, like other indexed chrome.
+  - Regenerated: `Index: 842 paths (767 before, 75 new)`. `IconSources.lua` changes only by its header and one package, `team_player_panel`, the only shipper of `player_states/ammo`. It was already in `ICON_BROWSER_PACKAGES`.
+  - A second run changes nothing.
+  - These runs scanned the source checkout after it moved to `local/1.14.1-12-08-26` (12:48). 1.14.1 changes no `content/ui/materials/` line, and the output is byte-identical to the 1.14.0 data apart from the 75 additions, so the 1.14.0 label still fits.
+  - Headless model: 842 assets, no duplicate IDs. New categories: talents +54, missions +12, classes +3, inventory +3, buffs +1, hud +1, other +1. Names fall back to filenames, e.g. "Havoc Pj Havoc Mutator Ember".
+  - Queries are about 5% slower (`""` 13.0 → 15.0 µs, `talents` 175 → 184 µs).
+- Not done: limn stays a one-off tool, not a generator dependency, and the 75 have no `IconSources` entry, so their inspector shows no references.
+- Acceptance criteria. In-game runs used the hub, game `1.14.0-b839638` (content revision 143456, the 1.14.1 hotfix), installed Icon Browser 2.1.1, and the 842-path data swapped in memory:
+  - The 75 paths render with Icon Browser's existing package set. **Passed** [RT][USR].
+    - `can_get_resource("material")` over the 842 paths, with 2.1.1's packages loaded and nothing else requested: `checked=842 loaded=807 not_loaded=35 bundle_list=75 bundle_loaded=75`.
+    - After the swap: `icon_paths=842 assets_count=842 render_failures=0`.
+    - The owner saw every new icon draw: the 842 count, the Havoc mutators, the old talents, the single icons, and the 2 appearance frames. A `havoc_mutator` search finds 26: 13 `circumstances/havoc` plus 13 `havoc_pj`, 12 of them new.
+    - The console log has no Icon Browser line.
+  - The unloaded list is still exactly the 35 paths of IB114-18. **Passed** [RT]: the probe's not-loaded set equals the 35 (`diff` empty).
+  - Regenerating without limn still works. **Passed.**
+  - Not run: a cold start with the data deployed as files (same gap as T24).
+
 **Coordination with related mods**
 - **Radar** (the owner's repo `darktide-mods-radar`): "Add the Dauntless class icon and replace the removed grenade placeholder."
   - Acceptance criteria: `PLAYER_CLASS_ICONS.dauntless = "content/ui/materials/icons/classes/dauntless"`; the grenadier marker uses a loadable material; verified in a mission (T22).
@@ -474,7 +547,9 @@ No issues were opened. These are proposals.
 | DLC ownership | This account's probe did not report `dauntless` unlocked. The output was `ERR false`, a probe formatting ambiguity between a `false` return and an error. `packages/ui/dlc/dauntless` reports unavailable. | Repeat T03 and T15 on an account that owns the DLC. The class icons load without it, so no impact on the index is expected. |
 | Deployed-file test of the regenerated data (T24) | Not run; only the in-memory swap was tested | Install 2.1.1 locally and cold-start |
 | Game UI-scale setting, render-failure path, in-game performance (T20, T21, T25) | Not run | Steps in §5 |
-| Bundle-level existence of the 26 + 9 unloaded materials | Not inspected; no bundle tools | limn or dtmt inspection; not needed for Icon Browser's behaviour |
+| Bundle-level existence of the 26 + 9 unloaded materials | **Resolved** with limn: none of the 35 exists in any bundle (IB114-18) | — |
+| Names of 660 UI-package materials | Unknown; the pattern search covered 90 of 750 (IB114-19) | A full Darktide name dictionary (qasikfwn's, Bitsquid Blender Tools) |
+| In-game rendering of the 75 bundle-list paths (F7) | **Resolved**: 807 of 842 load, all 75 new paths among them; the owner saw them draw (in-memory swap, hub) | A deployed-file cold start, as for T24 |
 | Installed DMF version | Unresolved: `get_mod("DMF").version` is nil, and the Vortex label reads `23-10-04`. DMF's features work at runtime (io_dofile, package manager, settings tabs), so it meets Icon Browser's needs in practice. | The DMF release notes or a version string |
 | Patch notes | The post was edited after release (version 8); player replies (hearsay) are excluded except where source confirmed them (spewers icon) | Re-read before release notes |
 | Handoff commit `88536262a` | No longer on a branch; its scripts tree equals `293af811c` | — |

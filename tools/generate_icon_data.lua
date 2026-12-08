@@ -5,9 +5,10 @@
 -- modules next to the mod scripts:
 --
 -- `IconIndex.lua` every path below `content/ui/materials/icons/`, `hud/interactions/`, `hud/tagging/`
--- and `backgrounds/scanner/` that the scripts name or an item uses as its `hud_icon`, plus every path of
--- the previous index, which keeps paths the game builds at runtime (such as the scanner maps); the
--- index only grows, so a game update never silently removes an icon.
+-- and `backgrounds/scanner/` that the scripts name, an item uses as its `hud_icon` or the bundle list
+-- (`tools/bundle_icon_paths.txt`, materials the game's UI packages ship that nothing names) holds,
+-- plus every path of the previous index, which keeps paths the game builds at runtime (such as the
+-- scanner maps); the index only grows, so a game update never silently removes an icon.
 --
 -- `IconSources.lua` for every indexed path: each script line that names it (`refs`, as
 -- `scripts/...lua:line`), the sizes it is drawn at where the enclosing definition sets a numeric
@@ -21,8 +22,10 @@
 -- Usage, from the repository root:
 --   luajit tools/generate_icon_data.lua --source <Darktide-Source-Code>
 --       [--master-items <master_items_export_*.lua>] [--game-version <x.y.z>] [--mod <mod scripts dir>]
+--       [--bundle-paths <file>]
 -- The master items export is read line by line and never executed. Without `--game-version` the
--- version is taken from the source checkout's last commit message when it names one.
+-- version is taken from the source checkout's last commit message when it names one. Without
+-- `--bundle-paths` the bundle list next to this script is read when it exists.
 -- module: generate_icon_data
 -- author: LucLeto
 local concat = table.concat
@@ -157,7 +160,7 @@ local function _entry(materials, path)
     local entry = materials[path]
 
     if not entry then
-        entry = { refs = {}, size_counts = {}, items = {}, packages = {} }
+        entry = { refs = {}, size_counts = {}, items = {}, packages = {}, bundle_packages = {} }
         materials[path] = entry
     end
 
@@ -457,6 +460,62 @@ local function _scan_master_items(export_path, materials, index_candidates)
     return version, count
 end
 
+--- Reads the bundle list: one `<material path>\t<package>` line per material that ships in a game
+-- package but that no script or item names; blank lines and lines starting with `#` are skipped.
+-- Both fields are resource names without an extension, made of letters, digits, `_`, `-` and `/`;
+-- any other line fails the run, so a typo never enters the index, which only grows. Adds each path
+-- to the index and records its package in `bundle_packages`, which only the top-level package list
+-- uses. Notes paths that the scripts or items now name, which can leave the list.
+-- Must run after the script and items scans.
+-- string: list_path bundle list file
+-- tab: materials entries by path
+-- tab: index_candidates set of paths to add to the index
+-- treturn: int number of distinct listed paths
+local function _read_bundle_paths(list_path, materials, index_candidates)
+    local count = 0
+    local line_number = 0
+    local listed = {}
+
+    for line in io.lines(list_path) do
+        line_number = line_number + 1
+        line = line:gsub("\r$", "")
+
+        if line_number == 1 then
+            line = line:gsub("^\239\187\191", "")
+        end
+
+        if not line:find("^%s*$") and not line:find("^%s*#") then
+            local path, package_name = line:match("^(content/ui/materials/[%w_/%-]+)\t(packages/[%w_/%-]+)$")
+
+            if not path then
+                _fail(format("%s:%d: expected <material path><TAB><package>, each without spaces or extension",
+                    list_path, line_number))
+            end
+
+            if not _is_indexed_family(path) then
+                _fail(format("%s:%d: %s is outside the indexed families", list_path, line_number, path))
+            end
+
+            local entry = _entry(materials, path)
+
+            if not listed[path] then
+                listed[path] = true
+                count = count + 1
+
+                if #entry.refs > 0 or #entry.items > 0 then
+                    io.stderr:write(format("generate_icon_data: note: %s:%d: the scripts or items now name %s;"
+                        .. " it can leave the bundle list\n", list_path, line_number, path))
+                end
+            end
+
+            entry.bundle_packages[package_name] = true
+            index_candidates[path] = true
+        end
+    end
+
+    return count
+end
+
 --- Reads the paths of an existing index module, without running it.
 -- string: index_path existing `IconIndex.lua`
 -- treturn: tab array of paths
@@ -507,9 +566,9 @@ local function _write_index(path, paths, info)
         "-- and master items version " .. info.items_version .. "; do not edit by hand.",
         "-- Normalization: stripped trailing .material/.png/.dds/.tga and skipped format-template strings",
         "-- containing %. Holds every path below `content/ui/materials/icons/`, `hud/interactions/`,",
-        "-- `hud/tagging/` and `backgrounds/scanner/` that the scripts name or an item uses as its `hud_icon`,",
-        "-- and every path of the previous index, which keeps paths the game builds at runtime (such as the",
-        "-- scanner maps).",
+        "-- `hud/tagging/` and `backgrounds/scanner/` that the scripts name, an item uses as its `hud_icon`",
+        "-- or `tools/bundle_icon_paths.txt` lists as shipped in a game package, and every path of the",
+        "-- previous index, which keeps paths the game builds at runtime (such as the scanner maps).",
         "--",
         "-- Returns an array of full material paths. `IconBrowser.lua` loads it through `mod:io_dofile`,",
         "-- sorts it and stores it as `mod._icon_paths`; a path's browser ID is its position in the sorted",
@@ -583,6 +642,10 @@ local function _write_sources(path, paths, materials, info, extra_packages)
             for package_name in pairs(entry.packages) do
                 all_packages[package_name] = true
             end
+
+            for package_name in pairs(entry.bundle_packages) do
+                all_packages[package_name] = true
+            end
         end
     end
 
@@ -596,7 +659,8 @@ local function _write_sources(path, paths, materials, info, extra_packages)
         "-- `{ item name, display name localization key }`; `packages`, the packages of the views and HUD",
         "-- elements whose scripts name it, which likely contain it. Paths without any are left out. The",
         "-- top-level `packages` lists every package of the indexed paths once, plus every UI asset package",
-        "-- (`packages/..._ui_assets`, such as the live event artwork) the scripts name.",
+        "-- (`packages/..._ui_assets`, such as the live event artwork) the scripts name and the package of",
+        "-- every path in `tools/bundle_icon_paths.txt`.",
         "--",
         "-- Loaded through `mod:io_dofile` by `IconBrowser.lua`, which loads the `packages` so the materials",
         "-- draw, and attached to the asset model by `IconBrowser_assets.lua`.",
@@ -724,6 +788,22 @@ if options["master-items"] then
     items_version = version or "unknown"
 end
 
+local bundle_list_path = options["bundle-paths"] or (script_dir .. "/bundle_icon_paths.txt")
+local bundle_count = 0
+local bundle_list = io.open(bundle_list_path, "rb")
+
+if bundle_list then
+    bundle_list:close()
+    bundle_count = _read_bundle_paths(bundle_list_path, materials, index_candidates)
+elseif options["bundle-paths"] then
+    _fail("cannot open --bundle-paths " .. bundle_list_path)
+else
+    -- the previous index keeps the listed paths, but their packages would silently leave IconSources
+    bundle_list_path = nil
+    io.stderr:write("generate_icon_data: warning: no bundle list next to the generator; the packages of"
+        .. " indexed paths that only the list names are left out of IconSources.lua\n")
+end
+
 local paths = {}
 
 for path in pairs(index_candidates) do
@@ -772,5 +852,7 @@ print(format("Scanned %d scripts and %d items with a UI hud_icon (game %s, items
 print(format("Index: %d paths (%d before, %d new).", #paths, #previous, #paths - #previous))
 print(format("Sources: %d paths named by scripts, %d with a usage size, %d used by items.", referenced, sized,
     from_items))
+print(bundle_list_path and format("Bundle list: %d paths from %s.", bundle_count, bundle_list_path)
+    or "Bundle list: none found.")
 print(format("Packages: %d paths in %d view and HUD element packages, plus %d UI asset packages.", packaged,
     #_sorted_keys(package_set), #_sorted_keys(ui_asset_packages)))

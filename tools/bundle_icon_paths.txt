@@ -1,0 +1,85 @@
+# Icon materials that ship in the game's UI packages but that no script or item names, so the
+# script scan of tools/generate_icon_data.lua cannot find them. The generator adds every path here to
+# the index and the package to IconSources' package list, so the browser loads it.
+#
+# Found with limn 0.7.2 (https://github.com/manshanko/limn) in the installed Darktide 1.14.0 bundles:
+# the material dependencies of the UI packages, named by combining known content/ui folders with
+# known file names (MurmurHash64A, seed 0), then extracted by name with limn as a check. See
+# docs/icon-browser-1.14.0-findings.md, IB114-19.
+#
+# Format: <material path> <TAB> <a package that ships it>. Lines starting with # are comments.
+content/ui/materials/icons/appearances/background_selected	packages/ui/views/character_appearance_view/character_appearance_view
+content/ui/materials/icons/appearances/container	packages/ui/views/character_appearance_view/character_appearance_view
+content/ui/materials/icons/buffs/frames/outer_line	packages/ui/views/cosmetics_vendor_view/cosmetics_vendor_view
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_ember	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_encroaching_garden	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_fading_light_1	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_fading_light_2	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_final_toll	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_heinous_rituals	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_moebian21st	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_nurgle	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_parasite	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_rampaging_enemies	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_skin	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/circumstances/havoc_pj/havoc_mutator_stimmed_minions	packages/ui/hud/tactical_overlay/tactical_overlay
+content/ui/materials/icons/generic/credits	packages/ui/hud/mission_objective_feed/mission_objective_feed
+content/ui/materials/icons/item_types/insignia	packages/ui/hud/mission_objective_feed/mission_objective_feed
+content/ui/materials/icons/item_types/title	packages/ui/hud/mission_objective_feed/mission_objective_feed
+content/ui/materials/icons/items/empty	packages/ui/constant_elements/notification_feed/notification_feed
+content/ui/materials/icons/player_states/ammo	packages/ui/hud/team_player_panel/team_player_panel
+content/ui/materials/icons/portraits/default	packages/ui/views/main_menu_view/main_menu_view
+content/ui/materials/icons/talents/menu/frame_active	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_1/ogryn_1_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_1/ogryn_1_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_1/ogryn_1_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_1/ogryn_1_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_1/ogryn_1_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_2/ogryn_2_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_2/ogryn_2_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_2/ogryn_2_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_2/ogryn_2_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/ogryn_2/ogryn_2_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_1/psyker_1_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_1/psyker_1_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_1/psyker_1_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_1/psyker_1_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_1/psyker_1_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_2/psyker_2_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_2/psyker_2_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_2/psyker_2_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_2/psyker_2_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_2/psyker_2_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_3/psyker_3_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_3/psyker_3_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_3/psyker_3_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_3/psyker_3_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/psyker_3/psyker_3_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_2/veteran_2_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_2/veteran_2_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_2/veteran_2_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_2/veteran_2_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_2/veteran_2_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_3/veteran_3_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_3/veteran_3_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_3/veteran_3_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_3/veteran_3_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/veteran_3/veteran_3_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_1/zealot_1_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_1/zealot_1_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_1/zealot_1_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_1/zealot_1_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_1/zealot_1_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_2/zealot_2_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_2/zealot_2_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_2/zealot_2_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_2/zealot_2_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_2/zealot_2_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_3/zealot_3_base_1	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_3/zealot_3_base_2	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_3/zealot_3_base_3	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_3/zealot_3_base_4	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/talents/zealot_3/zealot_3_combat	packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view
+content/ui/materials/icons/traits/default	packages/ui/views/inventory_weapon_cosmetics_view/inventory_weapon_cosmetics_view
+content/ui/materials/icons/traits/frames/locked	packages/ui/views/inventory_weapon_cosmetics_view/inventory_weapon_cosmetics_view
+content/ui/materials/icons/traits/frames/unlocked	packages/ui/views/inventory_weapon_cosmetics_view/inventory_weapon_cosmetics_view

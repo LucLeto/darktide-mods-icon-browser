@@ -7,7 +7,8 @@
 -- `{ item name, display name localization key }`; `packages`, the packages of the views and HUD
 -- elements whose scripts name it, which likely contain it. Paths without any are left out. The
 -- top-level `packages` lists every package of the indexed paths once, plus every UI asset package
--- (`packages/..._ui_assets`, such as the live event artwork) the scripts name.
+-- (`packages/..._ui_assets`, such as the live event artwork) the scripts name and the package of
+-- every path in `tools/bundle_icon_paths.txt`.
 --
 -- Loaded through `mod:io_dofile` by `IconBrowser.lua`, which loads the `packages` so the materials
 -- draw, and attached to the asset model by `IconBrowser_assets.lua`.
@@ -34,6 +35,7 @@ return {
         "packages/ui/hud/player_weapon/player_weapon",
         "packages/ui/hud/prologue_tutorial_step_tracker/prologue_tutorial_step_tracker",
         "packages/ui/hud/tactical_overlay/tactical_overlay",
+        "packages/ui/hud/team_player_panel/team_player_panel",
         "packages/ui/hud/wield_info/wield_info",
         "packages/ui/hud/world_markers/world_markers",
         "packages/ui/views/broker_stimm_builder_view/broker_stimm_builder_view",
